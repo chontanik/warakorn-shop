@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}จัดการสินค้า - ระบบหลังบ้าน{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>จัดการสินค้า</h2>
+    <a href="{{ url_for('admin.add_product') }}" class="btn-primary"><i class="fas fa-plus"></i> เพิ่มสินค้าใหม่</a>
+</div>
+
+<div style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow-x: auto;">
+    <table class="table" style="margin: 0; min-width: 800px; box-shadow: none;">
+        <thead>
+            <tr>
+                <th>รหัส</th>
+                <th>รูปภาพ</th>
+                <th>ชื่อสินค้า</th>
+                <th>ราคา</th>
+                <th>จำนวน</th>
+                <th>สินค้าแนะนำ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>{{ product.id }}</td>
+                <td>
+                    {% if product.image_url %}
+                    <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}"
+                        style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                    {% else %}
+                    <div
+                        style="width: 50px; height: 50px; background: #eee; border-radius: 4px; display:flex; align-items:center; justify-content:center; font-size: 0.6rem; color:#aaa;">
+                        ไม่มีภาพ</div>
+                    {% endif %}
+                </td>
+                <td>{{ product.name }}</td>
+                <td>฿{{ "%.2f"|format(product.price) }}</td>
+                <td>
+                    <span
+                        style="color: {% if product.stock > 10 %}#28a745{% elif product.stock > 0 %}#ffc107{% else %}#dc3545{% endif %}; font-weight: bold;">
+                        {{ product.stock }}
+                    </span>
+                </td>
+                <td>
+                    {% if product.is_recommended %}
+                    <i class="fas fa-check-circle" style="color: #28a745;"></i>
+                    {% else %}
+                    <i class="fas fa-times-circle" style="color: #ccc;"></i>
+                    {% endif %}
+                </td>
+                <td style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('admin.edit_product', product_id=product.id) }}" class="btn-outline"
+                        style="padding: 5px 10px; font-size: 0.9rem;">
+                        <i class="fas fa-edit"></i> แก้ไข
+                    </a>
+                    <form action="{{ url_for('admin.delete_product', product_id=product.id) }}" method="POST"
+                        onsubmit="return confirm('คุณแน่ใจหรือไม่ว่าต้องการลบสินค้านี้?');">
+                        <button type="submit" class="btn-danger" style="padding: 5px 10px; font-size: 0.9rem;">
+                            <i class="fas fa-trash"></i> ลบ
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">ไม่พบสินค้า</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

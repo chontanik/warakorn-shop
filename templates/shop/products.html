@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}สินค้าทั้งหมด - Warakorn Shop{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">สินค้าทั้งหมด</h2>
+<div class="product-grid">
+    {% for product in products %}
+    <div class="card" onclick="window.location.href='{{ url_for('shop.product_detail', product_id=product.id) }}'"
+        style="cursor: pointer;">
+        {% if product.image_url %}
+        <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}" class="card-img-top"
+            alt="{{ product.name }}">
+        {% else %}
+        <div class="card-img-top"
+            style="background: #eee; display:flex; align-items:center; justify-content:center; color:#aaa;">ไม่มีรูปภาพ
+        </div>
+        {% endif %}
+        <div class="card-body">
+            <h3 class="card-title">{{ product.name }}</h3>
+            <p class="card-price">฿{{ "%.2f"|format(product.price) }}</p>
+        </div>
+    </div>
+    {% else %}
+    <p>ไม่มีสินค้าในขณะนี้</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}แก้ไขสินค้า - ระบบหลังบ้าน{% endblock %}
+
+{% block content %}
+<div
+    style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+    <div
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+        <h2 style="margin: 0;">แก้ไขสินค้า</h2>
+        <a href="{{ url_for('admin.products') }}" class="btn-outline"
+            style="font-size: 0.9rem;">กลับไปหน้ารายการสินค้า</a>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label for="name">ชื่อสินค้า *</label>
+            <input type="text" id="name" name="name" class="form-control" value="{{ product.name }}" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">รายละเอียดสินค้า</label>
+            <textarea id="description" name="description" class="form-control"
+                rows="4">{{ product.description }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 20px;">
+            <div class="form-group" style="flex: 1;">
+                <label for="price">ราคา (฿) *</label>
+                <input type="number" id="price" name="price" step="0.01" min="0" class="form-control"
+                    value="{{ product.price }}" required>
+            </div>
+
+            <div class="form-group" style="flex: 1;">
+                <label for="stock">จำนวนสินค้า *</label>
+                <input type="number" id="stock" name="stock" min="0" class="form-control" value="{{ product.stock }}"
+                    required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>รูปภาพปัจจุบัน</label>
+            {% if product.image_url %}
+            <div style="margin-bottom: 10px;">
+                <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}"
+                    style="max-height: 150px; border-radius: 8px;">
+            </div>
+            {% else %}
+            <p class="text-muted">ยังไม่ได้ตั้งค่ารูปภาพ</p>
+            {% endif %}
+
+            <label for="image">อัปโหลดรูปภาพใหม่ (ปล่อยว่างไว้หากต้องการใช้รูปเดิม)</label>
+            <input type="file" id="image" name="image" class="form-control" accept="image/*">
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 20px;">
+            <input type="checkbox" id="is_recommended" name="is_recommended" {% if product.is_recommended %}checked{%
+                endif %}>
+            <label for="is_recommended"
+                style="margin: 0; font-weight: normal; cursor: pointer;">แสดงเป็นสินค้าแนะนำในหน้าแรก</label>
+        </div>
+
+        <button type="submit" class="btn-primary w-100"
+            style="margin-top: 20px; font-size: 1.1rem; padding: 12px;">อัปเดตสินค้า</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Warakorn Shop{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('main.index') }}" class="navbar-brand">
+            <i class="fas fa-shopping-bag"></i> Warakorn Shop
+        </a>
+        <div class="nav-links">
+            <a href="{{ url_for('main.index') }}" class="nav-link">หน้าแรก</a>
+            <a href="{{ url_for('shop.all_products') }}" class="nav-link">สินค้าทั้งหมด</a>
+
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('shop.cart') }}" class="nav-link"><i class="fas fa-shopping-cart"></i> ตะกร้าสินค้า</a>
+            <a href="{{ url_for('shop.history') }}" class="nav-link">ประวัติการสั่งซื้อ</a>
+            {% if current_user.is_admin %}
+            <a href="{{ url_for('admin.dashboard') }}" class="btn-outline">ระบบหลังบ้าน</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}" class="nav-link">ออกจากระบบ ({{ current_user.username }})</a>
+            {% else %}
+            <a href="{{ url_for('auth.login') }}" class="nav-link">เข้าสู่ระบบ</a>
+            <a href="{{ url_for('auth.register') }}" class="btn-primary">สมัครสมาชิก</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Warakorn Shop. สงวนลิขสิทธิ์</p>
+        </div>
+    </footer>
+</body>
+
+</html>

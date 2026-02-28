@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}เข้าสู่ระบบ - Warakorn Shop{% endblock %}
+
+{% block content %}
+<div class="auth-form">
+    <h2 class="text-center mb-4">เข้าสู่ระบบ</h2>
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        <div class="form-group">
+            <label for="username">ชื่อผู้ใช้</label>
+            <input type="text" id="username" name="username" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="password">รหัสผ่าน</label>
+            <input type="password" id="password" name="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn-primary w-100 mt-4">เข้าสู่ระบบ</button>
+    </form>
+    <p class="text-center mt-4">ยังไม่มีบัญชีใช่หรือไม่? <a href="{{ url_for('auth.register') }}"
+            style="color: var(--primary-color);">สมัครสมาชิกที่นี่</a></p>
+</div>
+{% endblock %}

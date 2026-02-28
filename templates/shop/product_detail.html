@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Warakorn Shop{% endblock %}
+
+{% block content %}
+<div
+    style="background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); display: flex; gap: 40px; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 300px;">
+        {% if product.image_url %}
+        <img src="{{ url_for('static', filename='uploads/' + product.image_url) }}" alt="{{ product.name }}"
+            style="width: 100%; border-radius: 8px; object-fit: cover;">
+        {% else %}
+        <div
+            style="width: 100%; height: 300px; background: #eee; border-radius: 8px; display:flex; align-items:center; justify-content:center; color:#aaa;">
+            ไม่มีรูปภาพ</div>
+        {% endif %}
+    </div>
+    <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column;">
+        <h1 style="margin-top: 0; color: var(--text-color);">{{ product.name }}</h1>
+        <p class="card-price" style="font-size: 2rem; margin: 10px 0;">฿{{ "%.2f"|format(product.price) }}</p>
+
+        <div style="margin: 20px 0; padding: 20px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee;">
+            <p>{{ product.description or "ไม่มีคำอธิบายสินค้า" }}</p>
+        </div>
+
+        <p
+            style="color: {% if product.stock > 0 %}#28a745{% else %}#dc3545{% endif %}; font-weight: bold; margin-bottom: 20px;">
+            คงเหลือ: {{ product.stock }} ชิ้น
+        </p>
+
+        {% if product.stock > 0 %}
+        <form action="{{ url_for('shop.add_to_cart', product_id=product.id) }}" method="POST"
+            style="margin-top: auto; display: flex; gap: 15px; align-items: flex-end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="quantity">จำนวน</label>
+                <input type="number" id="quantity" name="quantity" class="form-control" value="1" min="1"
+                    max="{{ product.stock }}" style="width: 100px;">
+            </div>
+            <button type="submit" class="btn-primary" style="padding: 10px 24px; font-size: 1.1rem; flex: 1;">
+                <i class="fas fa-cart-plus"></i> เพิ่มลงตะกร้า
+            </button>
+        </form>
+        {% else %}
+        <button class="btn-outline w-100 mt-auto" disabled style="border-color: #ccc; color: #ccc;">สินค้าหมด</button>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

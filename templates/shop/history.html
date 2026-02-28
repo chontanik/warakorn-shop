@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}ประวัติการสั่งซื้อ - Warakorn Shop{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">ประวัติการสั่งซื้อของคุณ</h2>
+
+{% if orders %}
+<div style="display: flex; flex-direction: column; gap: 20px;">
+    {% for order in orders %}
+    <div style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow: hidden;">
+        <!-- Order Header -->
+        <div
+            style="background: #f8f9fa; padding: 15px 25px; border-bottom: 1px solid #eaeaea; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+            <div>
+                <strong style="font-size: 1.1rem;">คำสั่งซื้อ #{{ order.id }}</strong>
+                <span style="color: #6c757d; margin-left: 10px; font-size: 0.9rem;">สั่งซื้อเมื่อ {{
+                    order.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <span style="font-weight: bold; font-size: 1.1rem;">รวม: ฿{{ "%.2f"|format(order.total_amount)
+                    }}</span>
+                {% if order.status == 'Pending' %}
+                <span class="badge badge-pending">รอการอนุมัติ</span>
+                {% elif order.status == 'Paid' %}
+                <span class="badge badge-paid">ตรวจสอบการชำระเงินแล้ว</span>
+                {% elif order.status == 'Approved' %}
+                <span class="badge badge-approved">อนุมัติแล้ว</span>
+                {% else %}
+                <span class="badge">{{ order.status }}</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        <div style="padding: 20px 25px;">
+            <table class="table" style="box-shadow: none; margin: 0;">
+                <thead>
+                    <tr>
+                        <th>สินค้า</th>
+                        <th>ราคา</th>
+                        <th>จำนวน</th>
+                        <th>รวม</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td style="display: flex; align-items: center; gap: 10px;">
+                            {% if item.product.image_url %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.product.image_url) }}"
+                                style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px;">
+                            {% endif %}
+                            {{ item.product.name }}
+                            {% if not item.product %}
+                            <span style="color: red;">(ลบสินค้าแล้ว)</span>
+                            {% endif %}
+                        </td>
+                        <td>฿{{ "%.2f"|format(item.price_at_time) }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>฿{{ "%.2f"|format(item.price_at_time * item.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center"
+    style="padding: 60px 20px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+    <i class="fas fa-box-open mb-4" style="font-size: 4rem; color: #ddd;"></i>
+    <h3>ไม่พบคำสั่งซื้อ</h3>
+    <p class="mb-4">คุณยังไม่ได้ทำการสั่งซื้อใดๆ</p>
+    <a href="{{ url_for('shop.all_products') }}" class="btn-primary">เริ่มเลือกซื้อสินค้า</a>
+</div>
+{% endif %}
+{% endblock %}

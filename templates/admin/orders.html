@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}จัดการคำสั่งซื้อ - ระบบหลังบ้าน{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>จัดการคำสั่งซื้อ</h2>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn-outline">กลับไปหน้าระบบหลังบ้าน</a>
+</div>
+
+<div style="background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); overflow-x: auto;">
+    <table class="table" style="margin: 0; min-width: 900px; box-shadow: none;">
+        <thead>
+            <tr>
+                <th>รหัสคำสั่งซื้อ</th>
+                <th>วันที่</th>
+                <th>ผู้ใช้</th>
+                <th>ยอดรวม</th>
+                <th>สลิปการโอนเงิน</th>
+                <th>สถานะ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><strong>#{{ order.id }}</strong></td>
+                <td>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ order.user.username }}</td>
+                <td>฿{{ "%.2f"|format(order.total_amount) }}</td>
+                <td>
+                    {% if order.payment_slip %}
+                    <a href="{{ url_for('static', filename='uploads/' + order.payment_slip) }}" target="_blank"
+                        style="color: var(--primary-color);">
+                        <i class="fas fa-file-image"></i> ดูสลิป
+                    </a>
+                    {% else %}
+                    <span class="text-muted">ไม่มีสลิป</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if order.status == 'Pending' %}
+                    <span class="badge badge-pending">รอการอนุมัติ</span>
+                    {% elif order.status == 'Paid' %}
+                    <span class="badge badge-paid">ชำระเงินแล้ว</span>
+                    {% elif order.status == 'Approved' %}
+                    <span class="badge badge-approved">อนุมัติแล้ว</span>
+                    {% else %}
+                    <span class="badge">{{ order.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <form action="{{ url_for('admin.approve_order', order_id=order.id) }}" method="POST"
+                        style="display: flex; gap: 10px; align-items: center;">
+                        <select name="status" class="form-control" style="width: 140px; padding: 5px;">
+                            <option value="Pending" {% if order.status=='Pending' %}selected{% endif %}>รอการอนุมัติ
+                            </option>
+                            <option value="Paid" {% if order.status=='Paid' %}selected{% endif %}>ชำระเงินแล้ว</option>
+                            <option value="Approved" {% if order.status=='Approved' %}selected{% endif %}>อนุมัติแล้ว
+                            </option>
+                            <option value="Shipped" {% if order.status=='Shipped' %}selected{% endif %}>จัดส่งแล้ว
+                            </option>
+                            <option value="Cancelled" {% if order.status=='Cancelled' %}selected{% endif %}>ยกเลิก
+                            </option>
+                        </select>
+                        <button type="submit" class="btn-primary"
+                            style="padding: 6px 12px; font-size: 0.9rem;">อัปเดต</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" class="text-center">ไม่พบคำสั่งซื้อ</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
